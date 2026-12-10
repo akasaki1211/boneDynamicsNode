@@ -160,10 +160,18 @@ namespace
         const double vw = v * w;
 
         const double det = uu * vv - uv * uv; // if parallel, det=0
-        // TODO: Countermeasures for division by zero (det == 0)
 
-        double t1 = (uv * vw - vv * uw) / det;
-        double t2 = (uu * vw - uv * uw) / det;
+        // Avoid unstable division for degenerate or nearly parallel segments.
+        constexpr double kParallelThreshold = 1e-12;
+
+        double t1 = 0.0;
+        double t2 = 0.0;
+
+        if (det <= kParallelThreshold * uu * vv)
+        {
+            t1 = (uv * vw - vv * uw) / det;
+            t2 = (uu * vw - uv * uw) / det;
+        }
 
         MVector p;
         MVector q;
