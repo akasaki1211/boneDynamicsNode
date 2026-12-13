@@ -103,6 +103,6 @@ Pre-built `boneDynamicsNode.mll` files are available in the [plug-ins](./plug-in
 - [Maya 2024 Update 2 Win64](./plug-ins/2024/boneDynamicsNode.mll)
 - [Maya 2025 Update 3 Win64](./plug-ins/2025/boneDynamicsNode.mll)
 - [Maya 2026 Update 3 Win64](./plug-ins/2026/boneDynamicsNode.mll)
-- [Maya 2027 Update 1 Win64](./plug-ins/2027/boneDynamicsNode.mll)
+- [Maya 2027 Update 3 Win64](./plug-ins/2027/boneDynamicsNode.mll)
 
 If you want to create new setups using the `bdn` Python helper package or use the Attribute Editor template, follow the instructions in the [Installation](#-installation) section.
