@@ -21,6 +21,7 @@
 namespace
 {
     constexpr double kCapsuleMinThreshold = 0.1;
+    constexpr double kReferenceFPS = 30.0;
 
     /*double getFPS()
     {
@@ -159,10 +160,18 @@ namespace
         const double vw = v * w;
 
         const double det = uu * vv - uv * uv; // if parallel, det=0
-        // TODO: Countermeasures for division by zero (det == 0)
 
-        double t1 = (uv * vw - vv * uw) / det;
-        double t2 = (uu * vw - uv * uw) / det;
+        // Avoid unstable division for degenerate or nearly parallel segments.
+        constexpr double kParallelThreshold = 1e-12;
+
+        double t1 = 0.0;
+        double t2 = 0.0;
+
+        if (det <= kParallelThreshold * uu * vv)
+        {
+            t1 = (uv * vw - vv * uw) / det;
+            t2 = (uu * vw - uv * uw) / det;
+        }
 
         MVector p;
         MVector q;
@@ -938,7 +947,8 @@ MStatus boneDynamicsNode::compute(const MPlug& plug, MDataBlock& data)
     m_position = MVector(offsetedPosition) * initialPose.offsetMatrixWeight + m_position * (1.0 - initialPose.offsetMatrixWeight);
     
     // velocity damping
-    m_velocity *= (1.0 - dynamicsParams.damping);
+    const double dampingFactor = std::pow(1.0 - dynamicsParams.damping, kReferenceFPS * dt);
+    m_velocity *= dampingFactor;
     
     // add velocity
     MVector nextPosition = m_position + (m_velocity * dt);
@@ -1018,7 +1028,8 @@ MStatus boneDynamicsNode::compute(const MPlug& plug, MDataBlock& data)
     nextPosition += externalForce * dt2;
     
     // apply stiffness
-    nextPosition += (m_position - nextPosition) * dynamicsParams.stiffness;
+    const double stiffnessFactor = std::pow(1.0 - dynamicsParams.stiffness, kReferenceFPS * dt);
+    nextPosition = m_position + (nextPosition - m_position) * stiffnessFactor;
 
     // angle limit
     const bool enableAngleLimit = data.inputValue(s_enableAngleLimit).asBool();

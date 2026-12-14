@@ -22,6 +22,17 @@ def _find_visualizer(bone_dynamics_node: str, *args):
     return None, None
 
 
+@utils.with_traceback
+def get_visualizer(bone_dynamics_node: str):
+    """Find the viewport visualizer connected to a boneDynamicsNode.
+
+    Returns:
+        A tuple containing the visualizer transform and shape names, or
+        ``(None, None)`` if no visualizer is connected.
+    """
+    return _find_visualizer(bone_dynamics_node)
+
+
 def _connect_attr(source: str, destination: str, *args) -> None:
     connected_sources = cmds.listConnections(destination, s=True, d=False, p=True) or []
     if source in connected_sources:
@@ -51,6 +62,7 @@ def create_visualizer(bone_dynamics_node: str, **kwargs):
         visualizer_tm, visualizer_shape = utils.create_shape_node('boneDynamicsVisualizer')
     
     utils.set_outliner_color(visualizer_tm, (0, .5, 1))
+    utils.set_inherits_transform(visualizer_tm, False)
     utils.set_override_display_type(visualizer_shape, type='Reference')
     utils.set_attributes(visualizer_shape, **kwargs)
 
